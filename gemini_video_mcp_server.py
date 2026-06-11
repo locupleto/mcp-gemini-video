@@ -32,7 +32,7 @@ logger = logging.getLogger("gemini-video-mcp")
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
 
 # Default model
-DEFAULT_MODEL = "gemini-2.0-flash"
+DEFAULT_MODEL = "gemini-3.5-flash"
 
 # Initialize MCP server
 server = Server("gemini-video")
@@ -70,7 +70,7 @@ async def handle_ask_about_video(arguments: dict) -> Sequence[TextContent]:
         arguments: Dictionary containing:
             - url (str): YouTube video URL
             - prompt (str): Question or instruction about the video
-            - model (str): Gemini model to use (default: gemini-2.0-flash)
+            - model (str): Gemini model to use (default: gemini-3.5-flash)
             - temperature (float): Sampling temperature 0.0-2.0 (default: 0.7)
     """
     url = arguments.get("url")
@@ -136,7 +136,7 @@ async def handle_get_video_transcript(arguments: dict) -> Sequence[TextContent]:
     Args:
         arguments: Dictionary containing:
             - url (str): YouTube video URL
-            - model (str): Gemini model to use (default: gemini-2.0-flash)
+            - model (str): Gemini model to use (default: gemini-3.5-flash)
     """
     url = arguments.get("url")
 
@@ -199,7 +199,7 @@ async def handle_analyze_video_segment(arguments: dict) -> Sequence[TextContent]
             - prompt (str): Question about the segment
             - start_offset (str): Start time in seconds
             - end_offset (str): End time in seconds
-            - model (str): Gemini model to use (default: gemini-2.0-flash)
+            - model (str): Gemini model to use (default: gemini-3.5-flash)
             - temperature (float): Sampling temperature 0.0-2.0 (default: 0.7)
     """
     url = arguments.get("url")
@@ -320,13 +320,16 @@ Supports youtube.com/watch, youtu.be, and youtube.com/shorts URLs.""",
                     },
                     "model": {
                         "type": "string",
-                        "default": "gemini-2.0-flash",
+                        "default": "gemini-3.5-flash",
                         "enum": [
-                            "gemini-2.0-flash",
+                            "gemini-3.5-flash",
+                            "gemini-3-pro-preview",
                             "gemini-2.5-flash",
-                            "gemini-2.5-pro"
+                            "gemini-2.5-pro",
+                            "gemini-flash-latest",
+                            "gemini-pro-latest"
                         ],
-                        "description": "Gemini model to use (default: gemini-2.0-flash)"
+                        "description": "Gemini model to use (default: gemini-3.5-flash)"
                     },
                     "temperature": {
                         "type": "number",
@@ -359,13 +362,16 @@ Supports youtube.com/watch, youtu.be, and youtube.com/shorts URLs.""",
                     },
                     "model": {
                         "type": "string",
-                        "default": "gemini-2.0-flash",
+                        "default": "gemini-3.5-flash",
                         "enum": [
-                            "gemini-2.0-flash",
+                            "gemini-3.5-flash",
+                            "gemini-3-pro-preview",
                             "gemini-2.5-flash",
-                            "gemini-2.5-pro"
+                            "gemini-2.5-pro",
+                            "gemini-flash-latest",
+                            "gemini-pro-latest"
                         ],
-                        "description": "Gemini model to use (default: gemini-2.0-flash)"
+                        "description": "Gemini model to use (default: gemini-3.5-flash)"
                     }
                 },
                 "required": ["url"]
@@ -407,13 +413,16 @@ Supports youtube.com/watch, youtu.be, and youtube.com/shorts URLs.""",
                     },
                     "model": {
                         "type": "string",
-                        "default": "gemini-2.0-flash",
+                        "default": "gemini-3.5-flash",
                         "enum": [
-                            "gemini-2.0-flash",
+                            "gemini-3.5-flash",
+                            "gemini-3-pro-preview",
                             "gemini-2.5-flash",
-                            "gemini-2.5-pro"
+                            "gemini-2.5-pro",
+                            "gemini-flash-latest",
+                            "gemini-pro-latest"
                         ],
-                        "description": "Gemini model to use (default: gemini-2.0-flash)"
+                        "description": "Gemini model to use (default: gemini-3.5-flash)"
                     },
                     "temperature": {
                         "type": "number",

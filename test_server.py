@@ -26,7 +26,7 @@ async def test_ask_about_video():
     result = await handle_ask_about_video({
         "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",  # "Me at the zoo" - first YouTube video, 19 seconds
         "prompt": "Describe what happens in this video in 2-3 sentences.",
-        "model": "gemini-2.0-flash",
+        "model": "gemini-3.5-flash",
     })
 
     assert len(result) == 1, "Expected exactly one TextContent result"
@@ -49,7 +49,7 @@ async def test_get_video_transcript():
 
     result = await handle_get_video_transcript({
         "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
-        "model": "gemini-2.0-flash",
+        "model": "gemini-3.5-flash",
     })
 
     text = result[0].text
