@@ -20,7 +20,7 @@ from typing import Any, Sequence
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
-from mcp.types import Tool, TextContent
+from mcp.types import Tool, TextContent, CallToolResult, ListToolsResult
 from google import genai
 from google.genai import types
 
@@ -33,9 +33,6 @@ GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
 
 # Default model
 DEFAULT_MODEL = "gemini-3.5-flash"
-
-# Initialize MCP server
-server = Server("gemini-video")
 
 # YouTube URL pattern
 YOUTUBE_URL_PATTERN = re.compile(
@@ -290,7 +287,6 @@ Time: {response_time}ms | Model: {model}"""
         return [TextContent(type="text", text=error_msg)]
 
 
-@server.list_tools()
 async def list_tools() -> list[Tool]:
     """List available MCP tools"""
     return [
@@ -438,7 +434,6 @@ Supports youtube.com/watch, youtu.be, and youtube.com/shorts URLs.""",
     ]
 
 
-@server.call_tool()
 async def call_tool(name: str, arguments: Any) -> Sequence[TextContent]:
     """Handle tool calls"""
     if name == "ask_about_video":
@@ -449,6 +444,37 @@ async def call_tool(name: str, arguments: Any) -> Sequence[TextContent]:
         return await handle_analyze_video_segment(arguments)
     else:
         return [TextContent(type="text", text=f"Unknown tool: {name}")]
+
+
+# --- MCP SDK 2.x adapters ----------------------------------------------------
+# list_tools()/call_tool() above keep their v1 signatures so tests and scripts
+# can import and call them directly. These thin adapters bridge them to the
+# SDK 2.x handler contract (ctx/params in, *Result models out) and restore v1
+# error semantics: any exception from the legacy handler becomes
+# CallToolResult(is_error=True, text=str(e)) — readable by the model — instead
+# of an opaque JSON-RPC internal error.
+
+async def _on_list_tools(ctx, params) -> ListToolsResult:
+    return ListToolsResult(tools=await list_tools())
+
+
+async def _on_call_tool(ctx, params) -> CallToolResult:
+    try:
+        content = await call_tool(params.name, params.arguments or {})
+        return CallToolResult(content=list(content), is_error=False)
+    except Exception as e:
+        return CallToolResult(
+            content=[TextContent(type="text", text=str(e))],
+            is_error=True,
+        )
+
+
+server = Server(
+    "gemini-video",
+    version="1.0.0",
+    on_list_tools=_on_list_tools,
+    on_call_tool=_on_call_tool,
+)
 
 
 async def main():
